@@ -1,0 +1,218 @@
+﻿@model DoAnWebBanDoHo.Models.Product
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm (Admin) - HTH Luxury";
+
+    var vn = new CultureInfo("vi-VN");
+    var displayPrice = Model.DiscountedPrice ?? Model.Price;
+    decimal? oldPrice = Model.DiscountedPrice.HasValue ? Model.Price : (decimal?)null;
+}
+
+<div class="admin-products-page">
+
+    <!-- HERO -->
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Chi tiết sản phẩm</h1>
+                <p class="orders-hero-sub mb-0">
+                    @Model.Name
+                    @if (!string.IsNullOrEmpty(Model.SKU))
+                    {
+                        @($" · Mã SP: {Model.SKU}")
+                    }
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Sửa sản phẩm
+                </a>
+                <a asp-action="Index" class="btn btn-outline-light btn-sm">
+                    ← Quay lại danh sách
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN -->
+    <section class="orders-detail-section py-4">
+        <div class="container">
+            <div class="row g-4 mb-3">
+                <!-- CỘT ẢNH -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm border-0 rounded-3 mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Hình ảnh sản phẩm</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3 text-center">
+                                <img id="adminMainProductImage"
+                                     src="@(string.IsNullOrEmpty(Model.ImageUrl)
+                                                                                     ? "https://placehold.co/500x400/e0e0e0/ffffff?text=No+Image"
+                                                                                     : Model.ImageUrl)"
+                                     alt="@Model.Name"
+                                     class="img-fluid rounded"
+                                     style="max-height: 340px; object-fit: contain;" />
+                            </div>
+
+                            @if ((Model.ProductImages != null && Model.ProductImages.Any()) || !string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <div class="d-flex flex-wrap gap-2 justify-content-center admin-product-thumbs">
+                                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                    {
+                                        <img src="@Model.ImageUrl"
+                                             data-full="@Model.ImageUrl"
+                                             class="admin-thumb-img active"
+                                             alt="@Model.Name" />
+                                    }
+
+                                    @if (Model.ProductImages != null && Model.ProductImages.Any())
+                                    {
+                                        foreach (var img in Model.ProductImages)
+                                        {
+                                            <img src="@img.ImageUrl"
+                                                 data-full="@img.ImageUrl"
+                                                 class="admin-thumb-img"
+                                                 alt="@Model.Name" />
+                                        }
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted small mb-0 text-center">
+                                    Chưa có ảnh gallery bổ sung.
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT THÔNG TIN -->
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0 rounded-3 mb-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Thông tin chung</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Tên sản phẩm</dt>
+                                <dd class="col-sm-8 fw-semibold">@Model.Name</dd>
+
+                                <dt class="col-sm-4">Mã sản phẩm (SKU)</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.SKU) ? Model.SKU : "-")</dd>
+
+                                <dt class="col-sm-4">Thương hiệu</dt>
+                                <dd class="col-sm-8">@((Model.Brand?.Name) ?? "-")</dd>
+
+                                <dt class="col-sm-4">Danh mục</dt>
+                                <dd class="col-sm-8">@((Model.Category?.Name) ?? "-")</dd>
+
+                                <dt class="col-sm-4">Giới tính</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.Gender) ? Model.Gender : "-")</dd>
+
+                                <dt class="col-sm-4">Chất liệu</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.Material) ? Model.Material : "-")</dd>
+
+                                <dt class="col-sm-4">Xuất xứ</dt>
+                                <dd class="col-sm-8">@(!string.IsNullOrEmpty(Model.Origin) ? Model.Origin : "-")</dd>
+
+                                <dt class="col-sm-4">Ngày tạo</dt>
+                                <dd class="col-sm-8">@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                                <dt class="col-sm-4">Tồn kho</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success">Còn @Model.StockQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Hết hàng</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4">Best Seller</dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.IsBestSeller)
+                                    {
+                                        <span class="badge bg-warning text-dark">Best Seller</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Không</span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4">Giá bán</dt>
+                                <dd class="col-sm-8">
+                                    <span class="text-danger fw-bold">
+                                        @displayPrice.ToString("N0", vn) đ
+                                    </span>
+                                    @if (oldPrice.HasValue && oldPrice.Value > displayPrice)
+                                    {
+                                        <span class="text-muted text-decoration-line-through ms-2">
+                                            @oldPrice.Value.ToString("N0", vn) đ
+                                        </span>
+                                        <span class="badge bg-danger ms-2">
+                                            -@Math.Round((1 - (displayPrice / oldPrice.Value)) * 100m, 0)%
+                                        </span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <!-- MÔ TẢ NGẮN -->
+                    <div class="card shadow-sm border-0 rounded-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Mô tả sản phẩm</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (!string.IsNullOrWhiteSpace(Model.Description))
+                            {
+                                <p class="mb-0">@Model.Description</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">Chưa có mô tả cho sản phẩm này.</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NÚT QUAY LẠI / SỬA -->
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    ← Quay lại danh sách
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    Sửa sản phẩm
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Admin: đổi ảnh chính khi click thumbnail
+        document.addEventListener('DOMContentLoaded', function () {
+            const mainImage = document.getElementById('adminMainProductImage');
+            const thumbs = document.querySelectorAll('.admin-thumb-img');
+            if (!mainImage || !thumbs.length) return;
+
+            thumbs.forEach(t => {
+                t.addEventListener('click', function () {
+                    thumbs.forEach(x => x.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const full = this.getAttribute('data-full') || this.src;
+                    mainImage.src = full;
+                });
+            });
+        });
+    </script>
+}

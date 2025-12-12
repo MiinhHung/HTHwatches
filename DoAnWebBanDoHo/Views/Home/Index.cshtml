@@ -1,0 +1,460 @@
+﻿@using DoAnWebBanDoHo.Models
+@using DoAnWebBanDoHo.Areas.Identity.Data
+@using DoAnWebBanDoHo.Data
+@using Microsoft.AspNetCore.Identity
+
+@model IEnumerable<Product>
+
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@{
+    ViewData["Title"] = "Trang Chủ - HTH Watches";
+
+    var categories = ViewData["CategoryId"] as SelectList;
+    var currentSearchTerm = ViewData["CurrentSearchTerm"] as string;
+
+    var banners = ViewBag.Banners as List<Banner>;
+    var heroBanner = (banners != null && banners.Any()) ? banners[0] : null;
+
+    var topBrands = ViewBag.TopBrands as List<Brand>;
+    var featuredBrands = ViewBag.FeaturedBrands as List<Brand>;
+    var featuredBrandProducts = ViewBag.FeaturedBrandProducts as IDictionary<int, List<Product>>;
+    var promoProducts = ViewBag.PromoProducts as List<Product>;
+    var bestSellers = ViewBag.BestSellers as List<Product>;
+    var recentlyViewedProducts = ViewBag.RecentlyViewedProducts as List<Product>;
+
+    var genders = ViewBag.Genders as List<string>;
+    var origins = ViewBag.Origins as List<string>;
+    string selectedGender = ViewBag.SelectedGender as string;
+    string selectedOrigin = ViewBag.SelectedOrigin as string;
+    string sortOrder = ViewBag.SortOrder as string ?? "";
+
+    // Dùng cho nút yêu thích
+    var currentUserId = UserManager.GetUserId(User);
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<main>
+    <!-- HERO SECTION -->
+    @if (banners != null && banners.Any())
+    {
+        <section id="hero" class="hero-section">
+            <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="8000">
+                <div class="carousel-inner">
+                    @for (int i = 0; i < banners.Count; i++)
+                    {
+                        var b = banners[i];
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="hero-slide" style="background-image:url('@b.ImageUrl')">
+                                <div class="hero-overlay"></div>
+
+                                <div class="container hero-content-wrapper">
+                                    <div class="hero-content hero-content-centered">
+                                        <img src="~/images/logo-hth.png"
+                                             alt="HTH Luxury Watches"
+                                             class="hero-logo" />
+
+                                        <p class="hero-eyebrow">Luxury Watch Boutique</p>
+
+                                        <div class="hero-actions">
+                                            <a asp-controller="Home"
+                                               asp-action="Shop"
+                                               class="btn btn-primary ripple">
+                                                Khám phá bộ sưu tập
+                                            </a>
+                                            <a asp-controller="Home"
+                                               asp-action="Shop"
+                                               asp-route-sortOrder="price_desc"
+                                               class="btn btn-ghost hero-ghost-btn ripple">
+                                                Luxury Edition
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button class="carousel-control-prev" type="button"
+                        data-bs-target="#heroCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button"
+                        data-bs-target="#heroCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </section>
+    }
+
+    <!-- DANH MỤC NỔI BẬT -->
+    <section id="categories" class="section categories-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Danh mục nổi bật</h2>
+                <p>Chọn nhanh dòng sản phẩm phù hợp với phong cách của bạn</p>
+            </div>
+            <div class="grid grid-4">
+                <article class="category-card animate-on-scroll" data-animate="slide-up">
+                    <a asp-controller="Home" asp-action="Shop" asp-route-gender="Nam" class="category-link">
+                        <div class="category-image"
+                             style="background-image:url('/images/home/category-men.jpg');">
+                        </div>
+                        <div class="category-body text-center">
+                            <h3>Đồng hồ Nam</h3>
+                        </div>
+                    </a>
+                </article>
+
+                <article class="category-card animate-on-scroll" data-animate="slide-up">
+                    <a asp-controller="Home" asp-action="Shop" asp-route-gender="Nữ" class="category-link">
+                        <div class="category-image"
+                             style="background-image:url('/images/home/category-women.jpg');">
+                        </div>
+                        <div class="category-body text-center">
+                            <h3>Đồng hồ Nữ</h3>
+                        </div>
+                    </a>
+                </article>
+
+                <article class="category-card animate-on-scroll" data-animate="slide-up">
+                    <a asp-controller="Home" asp-action="Shop" asp-route-limited="true" class="category-link">
+                        <div class="category-image"
+                             style="background-image:url('/images/home/category-limited.jpg');">
+                        </div>
+                        <div class="category-body text-center">
+                            <h3>Phiên bản giới hạn</h3>
+                        </div>
+                    </a>
+                </article>
+
+                <article class="category-card animate-on-scroll" data-animate="slide-up">
+                    <a asp-controller="Home" asp-action="Shop" asp-route-categoryId="4" class="category-link">
+                        <div class="category-image"
+                             style="background-image:url('/images/home/category-accessories.jpg');">
+                        </div>
+                        <div class="category-body text-center">
+                            <h3>Phụ kiện cao cấp</h3>
+                        </div>
+                    </a>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- BỘ SƯU TẬP -->
+    <section id="collections" class="section collections-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Bộ sưu tập đặc biệt</h2>
+                <p>Khám phá thế giới đồng hồ cao cấp theo phong cách của bạn</p>
+            </div>
+            <div class="collections-grid">
+                <article class="collection-card animate-on-scroll" data-animate="fade-in">
+                    <div class="collection-image" style="background-image:url('/images/home/collection-swiss.jpg');"></div>
+                    <div class="collection-content">
+                        <h3>Swiss Luxury Collection</h3>
+                        <p>Rolex, Patek Philippe, Audemars Piguet, Vacheron Constantin… những biểu tượng của sự xa xỉ.</p>
+                        <a asp-controller="Home"
+                           asp-action="Shop"
+                           asp-route-sortOrder="price_desc"
+                           class="btn btn-ghost ripple">
+                            Khám phá →
+                        </a>
+                    </div>
+                </article>
+
+                <article class="collection-card animate-on-scroll" data-animate="fade-in">
+                    <div class="collection-image" style="background-image:url('/images/home/collection-japan.jpg');"></div>
+                    <div class="collection-content">
+                        <h3>Japan Precision</h3>
+                        <p>Seiko, Citizen, Grand Seiko… chính xác, bền bỉ và tinh tế trong từng chi tiết.</p>
+                        <a asp-controller="Home"
+                           asp-action="Shop"
+                           asp-route-origin="Nhật Bản"
+                           class="btn btn-ghost ripple">
+                            Khám phá →
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDER SẢN PHẨM BÁN CHẠY -->
+    <section id="best-sellers" class="section best-sellers-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Sản phẩm bán chạy</h2>
+                <p>Những mẫu đồng hồ được khách hàng yêu thích nhất</p>
+            </div>
+
+            <div class="product-slider-wrapper animate-on-scroll" data-animate="fade-in">
+                <button class="slider-arrow prev" aria-label="Trước">
+                    ‹
+                </button>
+
+                <div class="product-slider" id="productSlider">
+                    @if (bestSellers != null && bestSellers.Any())
+                    {
+                        @foreach (var item in bestSellers)
+                        {
+                            var displayPrice = item.DiscountedPrice ?? item.Price;
+                            decimal? oldPrice = item.DiscountedPrice.HasValue ? item.Price : (decimal?)null;
+                            var vn = new System.Globalization.CultureInfo("vi-VN");
+
+                            var isFavorite = false;
+                            if (!string.IsNullOrEmpty(currentUserId))
+                            {
+                                isFavorite = DbContext.FavoriteProducts
+                                .Any(f => f.UserId == currentUserId && f.ProductId == item.Id);
+                            }
+
+                            <div class="product-card">
+                                <div class="product-image">
+                                    <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id">
+                                        <img src="@(string.IsNullOrEmpty(item.ImageUrl)
+                                                                                                     ? "https://placehold.co/500x500/e0e0e0/ffffff?text=No+Image"
+                                                                                                     : item.ImageUrl)"
+                                     alt="@item.Name" loading="lazy" />
+                            </a>
+
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                                    {
+                                        <form asp-controller="Favorites"
+                                              asp-action="Toggle"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              class="favorite-toggle-form">
+                                            <input type="hidden" name="productId" value="@item.Id" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit"
+                                                    class="icon-btn wishlist-btn @(isFavorite ? "is-favorite" : "")"
+                                                    title="Yêu thích">
+                                                <span class="heart-icon">❤</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="product-info">
+                                    <p class="product-brand">@item.Brand?.Name</p>
+                                    <h3 class="product-name">@item.Name</h3>
+                                    <p class="product-price">
+                                        <span class="price-current">
+                                            @displayPrice.ToString("C0", vn)
+                                        </span>
+                                        @if (oldPrice.HasValue)
+                                        {
+                                            <span class="price-old">
+                                                @oldPrice.Value.ToString("C0", vn)
+                                            </span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">Chưa có sản phẩm bán chạy để hiển thị.</p>
+                    }
+                </div>
+
+                <button class="slider-arrow next" aria-label="Sau">
+                    ›
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- BANNER KHUYẾN MÃI + SẢN PHẨM ƯU ĐÃI -->
+    <section class="section promo-banner-section">
+        <div class="container">
+            <article class="promo-banner animate-on-scroll" data-animate="slide-up">
+                <div class="promo-text">
+                    <p class="promo-eyebrow">Ưu đãi tháng này</p>
+                    <h2>Giảm đến 30% cho bộ sưu tập Swiss Luxury</h2>
+                    <p>
+                        Áp dụng cho các thương hiệu Rolex, Omega, Longines, Tissot.
+                        Số lượng có hạn, chỉ trong tháng này.
+                    </p>
+                    <a href="#collections" class="btn btn-primary ripple">Xem ưu đãi</a>
+                </div>
+                <div class="promo-image">
+                    <img src="/images/home/promo-swiss.jpg"
+                         alt="Khuyến mãi đồng hồ cao cấp" loading="lazy">
+                </div>
+            </article>
+
+            @if (promoProducts != null && promoProducts.Any())
+            {
+                <div class="promo-products-grid mt-4">
+                    <h3 class="promo-grid-title text-center">
+                        Ưu đãi đang diễn ra
+                    </h3>
+
+                    <div class="grid grid-4">
+                        @foreach (var item in promoProducts)
+                        {
+                            var displayPrice = item.DiscountedPrice ?? item.Price;
+                            decimal? oldPrice = item.DiscountedPrice.HasValue ? item.Price : (decimal?)null;
+                            var vn = new System.Globalization.CultureInfo("vi-VN");
+
+                            var isFavorite = false;
+                            if (!string.IsNullOrEmpty(currentUserId))
+                            {
+                                isFavorite = DbContext.FavoriteProducts
+                                .Any(f => f.UserId == currentUserId && f.ProductId == item.Id);
+                            }
+
+                            <article class="product-card">
+                                <div class="product-image">
+                                    <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id">
+                                        <img src="@(string.IsNullOrEmpty(item.ImageUrl)
+                                                                                                     ? "https://placehold.co/500x500/e0e0e0/ffffff?text=No+Image"
+                                                                                                     : item.ImageUrl)"
+                                     alt="@item.Name" loading="lazy" />
+                            </a>
+
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                                    {
+                                        <form asp-controller="Favorites"
+                                              asp-action="Toggle"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              class="favorite-toggle-form">
+                                            <input type="hidden" name="productId" value="@item.Id" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button type="submit"
+                                                    class="icon-btn wishlist-btn @(isFavorite ? "is-favorite" : "")"
+                                                    title="Yêu thích">
+                                                <span class="heart-icon">❤</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                                <div class="product-info">
+                                    <p class="product-brand">@item.Brand?.Name</p>
+                                    <h3 class="product-name">@item.Name</h3>
+                                    <p class="product-price">
+                                        <span class="price-current">
+                                            @displayPrice.ToString("C0", vn)
+                                        </span>
+                                        @if (oldPrice.HasValue)
+                                        {
+                                            <span class="price-old">
+                                                @oldPrice.Value.ToString("C0", vn)
+                                            </span>
+                                        }
+                                    </p>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- FEEDBACK KHÁCH HÀNG -->
+    <section class="section testimonials-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Khách hàng nói gì về HTH Luxury</h2>
+                <p>Trải nghiệm dịch vụ và sản phẩm được khách hàng tin tưởng</p>
+            </div>
+            <div class="grid grid-3">
+                <article class="testimonial-card animate-on-scroll" data-animate="fade-in">
+                    <p class="testimonial-text">
+                        “Đồng hồ nhận được đúng như ảnh, đóng gói rất kỹ, nhân viên tư vấn nhiệt tình.
+                        Sẽ tiếp tục ủng hộ HTH trong thời gian tới.”
+                    </p>
+                    <p class="testimonial-name">Anh Trung – Doanh nhân</p>
+                </article>
+                <article class="testimonial-card animate-on-scroll" data-animate="fade-in">
+                    <p class="testimonial-text">
+                        “Bộ sưu tập đồng hồ nữ rất đa dạng, sang trọng. Bảo hành chính hãng đầy đủ, rất yên tâm.”
+                    </p>
+                    <p class="testimonial-name">Chị Hân – Designer</p>
+                </article>
+                <article class="testimonial-card animate-on-scroll" data-animate="fade-in">
+                    <p class="testimonial-text">
+                        “Giá tốt so với các cửa hàng khác, lại có nhiều thương hiệu cao cấp.
+                        Dịch vụ hậu mãi chuyên nghiệp.”
+                    </p>
+                    <p class="testimonial-name">Anh Hiếu – Collector</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGO THƯƠNG HIỆU -->
+    <section id="brands" class="section brands-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Đồng hồ Hiệu</h2>
+            </div>
+
+            @if (topBrands != null && topBrands.Any())
+            {
+                <div class="brands-slider-wrapper">
+                    <button type="button" class="brands-arrow prev" aria-label="Trước">
+                        ‹
+                    </button>
+
+                    <div class="brands-slider" id="brandsSlider">
+                        @foreach (var b in topBrands)
+                        {
+                            <a asp-controller="Home"
+                               asp-action="Shop"
+                               asp-route-brandId="@b.Id"
+                               class="brand-pill">
+                                @if (!string.IsNullOrEmpty(b.LogoUrl))
+                                {
+                                    <img src="@b.LogoUrl" alt="@b.Name" class="brand-logo-img" />
+                                }
+                                else
+                                {
+                                    <span>@b.Name</span>
+                                }
+                            </a>
+                        }
+                    </div>
+
+                    <button type="button" class="brands-arrow next" aria-label="Sau">
+                        ›
+                    </button>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small">Chưa có thương hiệu nào.</p>
+            }
+        </div>
+    </section>
+</main>
+
+@if (recentlyViewedProducts != null && recentlyViewedProducts.Any())
+{
+    <section class="section-recently-viewed py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 mb-0">Sản phẩm bạn đã xem</h2>
+                <small class="text-muted">
+                    Tiếp tục khám phá những mẫu bạn vừa quan tâm
+                </small>
+            </div>
+
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
+                @foreach (var item in recentlyViewedProducts)
+                {
+                    @Html.Partial("_ProductCardSimple", item)
+                }
+            </div>
+        </div>
+    </section>
+}

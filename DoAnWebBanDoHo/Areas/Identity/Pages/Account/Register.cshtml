@@ -1,0 +1,145 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Đăng ký - HTH Luxury";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <style>
+        /* Nền tối cho toàn trang auth */
+        body {
+            background: #050608;
+        }
+
+        main[role="main"] {
+            padding-bottom: 0 !important;
+        }
+
+        .auth-section {
+            padding-bottom: 2.5rem;
+            margin-bottom: 0;
+        }
+
+        .site-footer {
+            margin-top: 0;
+        }
+    </style>
+}
+
+<section class="auth-section">
+    <div class="container auth-container">
+        <div class="auth-card">
+            <!-- BÊN TRÁI: BRAND / GIỚI THIỆU -->
+            <div class="auth-brand-pane">
+                <div class="auth-brand-inner">
+                    <img src="~/images/logo-hth.png"
+                         alt="HTH Luxury Watches"
+                         class="auth-logo" />
+
+                    <p class="auth-eyebrow">HTH Luxury Watches</p>
+                    <h1 class="auth-title">Tạo tài khoản mới</h1>
+                    <p class="auth-subtitle">
+                        Trở thành thành viên để nhận ưu đãi độc quyền và theo dõi đơn hàng dễ dàng.
+                    </p>
+
+                    <ul class="auth-highlights">
+                        <li>Tích điểm cho mỗi đơn hàng</li>
+                        <li>Thông tin đơn hàng &amp; bảo hành tập trung</li>
+                        <li>Nhận thông tin sớm về bộ sưu tập mới</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- BÊN PHẢI: FORM ĐĂNG KÝ -->
+            <div class="auth-form-pane">
+                <form id="registerForm"
+                      asp-route-returnUrl="@Model.ReturnUrl"
+                      method="post"
+                      class="auth-form">
+
+                    <h2 class="auth-form-title">Đăng ký thành viên</h2>
+                    <p class="auth-form-subtitle">
+                        Điền thông tin bên dưới để bắt đầu hành trình cùng <strong>HTH Luxury</strong>.
+                    </p>
+
+                    <hr class="auth-divider" />
+
+                    <!-- Hiển thị cả lỗi model + lỗi field -->
+                    <div asp-validation-summary="All" class="text-danger small" role="alert"></div>
+
+                    
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label auth-label"></label>
+                        <input asp-for="Input.Email"
+                               class="form-control auth-input"
+                               autocomplete="username"
+                               aria-required="true"
+                               placeholder="name@example.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label auth-label"></label>
+                        <input asp-for="Input.Password"
+                               class="form-control auth-input"
+                               autocomplete="new-password"
+                               aria-required="true"
+                               placeholder="Tối thiểu 6 ký tự..." />
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Xác nhận mật khẩu -->
+                    <div class="mb-3">
+                        <label asp-for="Input.ConfirmPassword" class="form-label auth-label"></label>
+                        <input asp-for="Input.ConfirmPassword"
+                               class="form-control auth-input"
+                               autocomplete="new-password"
+                               aria-required="true"
+                               placeholder="Nhập lại mật khẩu" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button id="registerSubmit" type="submit" class="btn btn-primary w-100 mb-3 ripple">
+                        Đăng ký
+                    </button>
+
+                    <p class="text-center small text-muted mb-3">
+                        Đã có tài khoản?
+                        <a asp-page="./Login"
+                           asp-route-returnUrl="@Model.ReturnUrl"
+                           class="auth-link">
+                            Đăng nhập ngay
+                        </a>
+                    </p>
+
+                    @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="auth-external">
+                            <p class="text-center small text-muted mb-2">Hoặc đăng ký bằng</p>
+                            <div class="d-grid gap-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit"
+                                            class="btn btn-outline-light auth-external-btn"
+                                            name="provider"
+                                            value="@provider.Name"
+                                            title="Đăng ký bằng @provider.DisplayName">
+                                        @provider.DisplayName
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,210 @@
+﻿@using DoAnWebBanDoHo.Models
+@model Order
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng của tôi - HTH Luxury";
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+
+    string GetStatusClass(string status) => status switch
+    {
+        "Chờ xác nhận" => "badge bg-warning text-dark",
+        "Đang xử lý" => "badge bg-info text-dark",
+        "Đang giao" => "badge bg-primary",
+        "Hoàn thành" or "Đã giao" => "badge bg-success",
+        "Đã hủy" => "badge bg-danger",
+        "Chờ thanh toán (VNPAY)" => "badge bg-warning text-dark",
+        "Đã thanh toán (VNPAY)" => "badge bg-success",
+        "Thanh toán VNPAY thất bại" => "badge bg-danger",
+        _ => "badge bg-secondary"
+    };
+
+    string GetPaymentText(Order o, out string css)
+    {
+        if (o.PaymentMethod == "Thanh toán VNPAY")
+        {
+            if (o.OrderStatus.StartsWith("Đã thanh toán"))
+            {
+                css = "badge bg-success";
+                return "Thanh toán VNPAY (đã thanh toán)";
+            }
+            if (o.OrderStatus.Contains("Chờ thanh toán"))
+            {
+                css = "badge bg-warning text-dark";
+                return "Thanh toán VNPAY (chờ thanh toán)";
+            }
+            if (o.OrderStatus.Contains("thất bại") || o.OrderStatus.Contains("hủy"))
+            {
+                css = "badge bg-danger";
+                return "Thanh toán VNPAY (lỗi/hủy)";
+            }
+
+            css = "badge bg-info text-dark";
+            return "Thanh toán VNPAY";
+        }
+
+        css = "badge bg-secondary";
+        return "Thanh toán khi nhận hàng (COD)";
+    }
+}
+
+<div class="orders-page">
+
+    <!-- HERO NHỎ -->
+    <section class="orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Chi tiết đơn hàng</h1>
+                <p class="orders-hero-sub mb-0">
+                    Mã đơn: <strong>#ORD@Model.Id</strong> · Ngày đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                </p>
+            </div>
+            <div>
+                <span class="@GetStatusClass(Model.OrderStatus)">
+                    @Model.OrderStatus
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="orders-detail-section py-4">
+        <div class="container">
+            <div class="row g-4 mb-3">
+                <!-- THÔNG TIN ĐƠN HÀNG -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 rounded-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Thông tin đơn hàng</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Mã đơn:</strong> #ORD@Model.Id</p>
+                            <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                            <p>
+                                <strong>Trạng thái:</strong>
+                                <span class="@GetStatusClass(Model.OrderStatus)">@Model.OrderStatus</span>
+                            </p>
+                            <p>
+                                <strong>Phương thức thanh toán:</strong>
+                                @{
+                                    string payCss;
+                                    string payText = GetPaymentText(Model, out payCss);
+                                }
+                                <span class="@payCss">@payText</span>
+                            </p>
+                            <p>
+                                <strong>Tổng tiền:</strong>
+                                <span class="text-danger fw-bold">
+                                    @Model.TotalAmount.ToString("N0", vn) đ
+                                </span>
+                            </p>
+                            <p>
+                                <strong>Ghi chú:</strong>
+                                @(string.IsNullOrWhiteSpace(Model.Notes) ? "Không có" : Model.Notes)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THÔNG TIN NHẬN HÀNG -->
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 rounded-3">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">Thông tin nhận hàng</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Người nhận:</strong> @Model.ReceiverName</p>
+                            <p><strong>Số điện thoại:</strong> @Model.PhoneNumber</p>
+                            <p><strong>Email:</strong> @Model.Email</p>
+                            <p><strong>Địa chỉ:</strong> @Model.ShippingAddress</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SẢN PHẨM TRONG ĐƠN -->
+            <div class="card shadow-sm border-0 rounded-3 mb-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Sản phẩm trong đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.OrderItems != null && Model.OrderItems.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 orders-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ảnh</th>
+                                        <th>Sản phẩm</th>
+                                        <th class="text-center">Đơn giá</th>
+                                        <th class="text-center">Số lượng</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        var unitPrice = item.DiscountedPrice ?? item.Price;
+                                        var lineTotal = unitPrice * item.Quantity;
+                                        <tr>
+                                            <td class="align-middle text-center" style="width: 90px;">
+                                                <img src="@(string.IsNullOrEmpty(item.Product?.ImageUrl)
+                                                                                                                 ? "https://placehold.co/80x60/e0e0e0/ffffff?text=No+Image"
+                                                                                                                 : item.Product!.ImageUrl)"
+                                             alt="@item.ProductName"
+                                             style="max-width: 80px; height: auto; border-radius: 5px;">
+                                    </td>
+                                    <td class="align-middle">
+                                        <div class="fw-semibold">@item.ProductName</div>
+                                        @if (item.Product != null)
+                                                {
+                                                    <div class="small text-muted">Mã SP: @item.ProductId</div>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                @if (item.DiscountedPrice.HasValue && item.DiscountedPrice < item.Price)
+                                                {
+                                                    <span class="text-muted text-decoration-line-through">
+                                                        @item.Price.ToString("N0", vn) đ
+                                                    </span>
+                                                    <br />
+                                                    <span class="text-success fw-semibold">
+                                                        @item.DiscountedPrice.Value.ToString("N0", vn) đ
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="fw-semibold">
+                                                        @unitPrice.ToString("N0", vn) đ
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                @item.Quantity
+                                            </td>
+                                            <td class="align-middle text-end fw-semibold">
+                                                @lineTotal.ToString("N0", vn) đ
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Không có sản phẩm nào trong đơn hàng này.</p>
+                    }
+                </div>
+            </div>
+
+            <!-- NÚT ĐIỀU HƯỚNG -->
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-action="MyOrders" class="btn btn-outline-secondary">
+                    ← Quay lại danh sách đơn hàng
+                </a>
+                <a asp-controller="Home" asp-action="Shop" class="btn btn-primary">
+                    Tiếp tục mua sắm
+                </a>
+            </div>
+        </div>
+    </section>
+</div>

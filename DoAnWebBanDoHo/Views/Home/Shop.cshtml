@@ -1,0 +1,282 @@
+﻿@using DoAnWebBanDoHo.Models
+@model IEnumerable<Product>
+
+
+
+
+
+
+@{
+   
+
+    var categories = ViewBag.Categories as List<Category>;
+
+// Ép kiểu an toàn hơn
+int? selectedCategoryId = null;
+if (ViewBag.SelectedCategoryId != null)
+{
+    selectedCategoryId = (int)ViewBag.SelectedCategoryId;
+}
+    var brands = ViewBag.Brands as List<Brand>;
+
+   
+    int? selectedBrandId = ViewBag.SelectedBrandId as int?;
+    string searchTerm = ViewBag.SearchTerm as string;
+    string sortOrder = ViewBag.SortOrder as string ?? "";
+    string selectedGender = ViewBag.SelectedGender as string;
+    string selectedOrigin = ViewBag.SelectedOrigin as string;
+
+    var genders = ViewBag.Genders as List<string>;
+    var origins = ViewBag.Origins as List<string>;
+
+    string heroTitle = ViewBag.ShopHeroTitle as string ?? "Bộ sưu tập đồng hồ";
+    string heroSubtitle = ViewBag.ShopHeroSubtitle as string ?? "Khám phá các mẫu đồng hồ cao cấp theo phong cách của bạn.";
+    string heroImage = ViewBag.ShopHeroImage as string ?? "/images/shop/banner-default.jpg";
+    string heroLogo = ViewBag.ShopHeroLogo as string;
+}
+
+<section class="shop-hero">
+    <!-- Nền banner -->
+    <div class="shop-hero-bg" style="background-image:url('@heroImage');"></div>
+    <div class="shop-hero-overlay"></div>
+
+    <div class="container">
+        <div class="shop-hero-content">
+            @if (!string.IsNullOrEmpty(heroLogo))
+            {
+                <img src="@heroLogo" alt="@heroTitle" class="shop-hero-logo" />
+            }
+            
+            <h1 class="shop-title">@heroTitle</h1>
+            <p class="shop-subtitle">@heroSubtitle</p>
+        </div>
+    </div>
+</section>
+
+<section class="shop-main">
+    <div class="container shop-grid">
+        <!-- ========== SIDEBAR LỌC ========== -->
+        <aside class="shop-sidebar">
+            <form asp-action="Shop" asp-controller="Home" method="get">
+                <div class="filter-block">
+                    <h3>Danh mục</h3>
+                    <select name="categoryId" class="form-select">
+    <option value="">Tất cả</option>
+    @if (categories != null)
+    {
+        foreach (var c in categories)
+        {
+            var sel = (c.Id == selectedCategoryId) ? "selected" : "";
+            @:<option value="@c.Id" @sel>@c.Name</option>
+        }
+    }
+</select>
+                </div>
+
+                <div class="filter-block">
+                    <h3>Thương hiệu</h3>
+                    <select name="brandId" class="form-select">
+    <option value="">Tất cả</option>
+    @if (brands != null)
+    {
+        foreach (var b in brands)
+        {
+            var sel = (b.Id == selectedBrandId) ? "selected" : "";
+            @:<option value="@b.Id" @sel>@b.Name</option>
+        }
+    }
+</select>
+                </div>
+
+                <div class="filter-block">
+                    <h3>Giới tính</h3>
+                    <select name="gender" class="form-select">
+    <option value="">Tất cả</option>
+    @if (genders != null)
+    {
+        foreach (var g in genders)
+        {
+            <option value="@g" selected="@(g == selectedGender ? "selected" : null)">@g</option>
+        }
+    }
+</select>
+                </div>
+
+                <div class="filter-block">
+                    <h3>Xuất xứ</h3>
+                    <select name="origin" class="form-select">
+    <option value="">Tất cả</option>
+    @if (origins != null)
+    {
+        foreach (var o in origins)
+        {
+            var sel = (o == selectedOrigin) ? "selected" : "";
+            @:<option value="@o" @sel>@o</option>
+        }
+    }
+</select>
+                </div>
+
+                <div class="filter-block">
+                    <h3>Từ khoá</h3>
+                    <input type="text" name="searchTerm" class="form-control"
+                           value="@searchTerm" placeholder="Tìm theo tên, mô tả..." />
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary ripple w-100 mb-2">Lọc</button>
+                    <a asp-action="Shop" asp-controller="Home" class="btn btn-ghost w-100">Xoá lọc</a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- ========== KHU SẢN PHẨM ========== -->
+        <div class="shop-products">
+            <div class="shop-toolbar">
+                <div class="shop-count">
+                    @if (Model != null)
+                    {
+                        <span>@Model.Count() sản phẩm</span>
+                    }
+                </div>
+                <div class="shop-sort">
+                    <form asp-action="Shop" asp-controller="Home" method="get" class="d-flex gap-2">
+                        @* giữ lại filter khi đổi sort *@
+                        <input type="hidden" name="categoryId" value="@selectedCategoryId" />
+                        <input type="hidden" name="brandId" value="@selectedBrandId" />
+                        <input type="hidden" name="gender" value="@selectedGender" />
+                        <input type="hidden" name="origin" value="@selectedOrigin" />
+                        <input type="hidden" name="searchTerm" value="@searchTerm" />
+
+                        <label class="me-1">Sắp xếp:</label>
+                        <select name="sortOrder" class="form-select form-select-sm" onchange="this.form.submit()">
+    <option value="">Mặc định</option>
+
+    @if (sortOrder == "price_asc")
+    {
+        <option value="price_asc" selected>Giá thấp → cao</option>
+    }
+    else
+    {
+        <option value="price_asc">Giá thấp → cao</option>
+    }
+
+    @if (sortOrder == "price_desc")
+    {
+        <option value="price_desc" selected>Giá cao → thấp</option>
+    }
+    else
+    {
+        <option value="price_desc">Giá cao → thấp</option>
+    }
+</select>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+                    @foreach (var item in Model)
+                    {
+                        @Html.Partial("_ProductCardSimple", item)
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning mt-3">
+                    Không tìm thấy sản phẩm phù hợp với điều kiện lọc.
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .shop-hero {
+        padding: 1.8rem 0 1.2rem;
+        background: linear-gradient(to bottom, #050608, #111217);
+        color: #fff;
+    }
+
+    .shop-eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        font-size: 0.75rem;
+        color: var(--color-gold-soft);
+        margin-bottom: 0.5rem;
+    }
+
+    .shop-title {
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+}
+
+    .shop-subtitle {
+    color: #ccc;
+    font-size: 0.9rem;
+    max-width: 580px;
+}
+
+    .shop-main {
+        padding: 1.5rem 0 3rem;
+        background: #f5f5f5;
+    }
+
+    .shop-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+        gap: 1.8rem;
+        align-items: flex-start;
+    }
+
+    .shop-sidebar {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.2rem 1rem 1.4rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    font-size: 0.9rem;
+}
+
+    .filter-block {
+        margin-bottom: 1rem;
+    }
+
+    .filter-block h3 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: #777;
+        margin-bottom: 0.4rem;
+    }
+
+    .filter-actions .btn {
+        font-size: 0.85rem;
+    }
+
+    .shop-products {
+        min-width: 0;
+    }
+
+    .shop-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.8rem;
+        font-size: 0.9rem;
+    }
+
+    .shop-count span {
+        color: #555;
+    }
+
+    .shop-sort label {
+        font-size: 0.85rem;
+        color: #555;
+    }
+
+   
+</style>

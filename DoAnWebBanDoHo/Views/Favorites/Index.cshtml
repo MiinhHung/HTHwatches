@@ -1,0 +1,97 @@
+﻿@using DoAnWebBanDoHo.Models
+@model IEnumerable<FavoriteProduct>
+
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích - HTH Luxury";
+
+    var favorites = Model?
+        .Where(f => f.Product != null)
+        .ToList() ?? new List<FavoriteProduct>();
+
+    var count = favorites.Count;
+}
+
+<!-- HERO TRÊN CÙNG -->
+<section class="favorites-hero">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-8">
+                <p class="favorites-eyebrow">Danh sách yêu thích</p>
+                <h1 class="favorites-title">Sản phẩm bạn đã lưu lại</h1>
+                <p class="favorites-subtitle">
+                    Những mẫu đồng hồ được bạn đánh dấu yêu thích. Bạn có thể thêm vào giỏ và đặt hàng bất cứ lúc nào.
+                </p>
+
+                @if (count > 0)
+                {
+                    <span class="badge favorites-count-badge">
+                        @count sản phẩm
+                    </span>
+                }
+                else
+                {
+                    <span class="badge favorites-count-badge">
+                        Chưa có sản phẩm nào
+                    </span>
+                }
+            </div>
+
+            <div class="col-md-4 text-md-end">
+                <a asp-controller="Home" asp-action="Shop" class="btn btn-primary ripple me-2">
+                    Tiếp tục mua sắm
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-ghost">
+                    Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PHẦN DANH SÁCH -->
+<section class="favorites-list-section">
+    <div class="container">
+
+        @if (count == 0)
+        {
+            <!-- Empty state -->
+            <div class="favorites-empty card border-0 shadow-sm">
+                <div class="card-body text-center p-4 p-md-5">
+                    <div class="mb-3" style="font-size: 2.2rem;">
+                        ❤
+                    </div>
+                    <h2 class="h5 mb-2">Bạn chưa có sản phẩm yêu thích nào</h2>
+                    <p class="text-muted mb-4">
+                        Hãy khám phá bộ sưu tập đồng hồ và nhấn vào biểu tượng
+                        <span style="color:#e53935;">❤</span>
+                        trên mỗi sản phẩm để lưu lại những mẫu bạn thích.
+                    </p>
+                    <a asp-controller="Home" asp-action="Shop" class="btn btn-primary ripple">
+                        Khám phá sản phẩm
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- Thanh thông tin nhỏ trên danh sách -->
+            <div class="favorites-toolbar d-flex justify-content-between align-items-center mb-3">
+                <div class="text-muted small">
+                    Bạn đang theo dõi
+                    <strong>@count</strong> sản phẩm yêu thích.
+                </div>
+                <div class="text-muted small d-none d-md-block">
+                    Nhấn lại vào biểu tượng ❤ để bỏ khỏi danh sách.
+                </div>
+            </div>
+
+            <!-- Lưới sản phẩm dùng lại card đơn giản -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 favorites-grid">
+                @foreach (var fav in favorites)
+                {
+                    @Html.Partial("_ProductCardSimple", fav.Product)
+                }
+            </div>
+        }
+    </div>
+</section>

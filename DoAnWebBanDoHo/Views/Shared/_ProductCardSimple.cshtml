@@ -1,0 +1,102 @@
+﻿@model DoAnWebBanDoHo.Models.Product
+
+@using DoAnWebBanDoHo.Areas.Identity.Data
+@using DoAnWebBanDoHo.Data
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@{
+    // Lấy user hiện tại
+    var userId = UserManager.GetUserId(User);
+    var isFavorite = false;
+
+    // Kiểm tra sản phẩm này đã được user yêu thích chưa
+    if (!string.IsNullOrEmpty(userId))
+    {
+        isFavorite = DbContext.FavoriteProducts
+            .Any(f => f.UserId == userId && f.ProductId == Model.Id);
+    }
+
+    // Để redirect lại đúng trang sau khi toggle
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+
+    // Tính giá hiển thị
+    var displayPrice = Model.DiscountedPrice ?? Model.Price;
+    decimal? oldPrice = Model.DiscountedPrice.HasValue ? Model.Price : null;
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<div class="col">
+    <div class="card h-100 shadow-sm border-0 rounded-3 product-card-hover position-relative">
+
+        <!-- Vùng ảnh + icon tim -->
+        <div class="position-relative">
+            <a asp-controller="Home"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="text-center product-card-image-link">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl)
+                                                              ? "https://placehold.co/400x300/e0e0e0/ffffff?text=No+Image"
+                                                              : Model.ImageUrl)"
+                     class="card-img-top p-3 rounded-3"
+                     alt="@Model.Name"
+                     style="object-fit: contain; height: 210px;" />
+            </a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <!-- Nút tim: toggle yêu thích -->
+                <form asp-controller="Favorites"
+                      asp-action="Toggle"
+                      method="post"
+                      asp-antiforgery="true"
+                      class="favorite-toggle-form">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                    <button type="submit"
+                            class="icon-btn wishlist-btn @(isFavorite ? "is-favorite" : "")"
+                            title="Yêu thích sản phẩm này">
+                        <span class="heart-icon">❤</span>
+                    </button>
+                </form>
+            }
+        </div>
+
+        <!-- Thông tin sản phẩm -->
+        <div class="card-body d-flex flex-column">
+            <h5 class="card-title product-card-title mb-1">
+                <a asp-controller="Home"
+                   asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="stretched-link text-decoration-none text-dark">
+                    @Model.Name
+                </a>
+            </h5>
+
+            <p class="card-text text-muted mb-2 small">
+                @(Model.Category?.Name ?? "Chưa phân loại")
+                @if (Model.Brand != null)
+                {
+                    @(" · " + Model.Brand.Name)
+                }
+            </p>
+
+            <p class="card-text product-card-price mb-1">
+                <span class="fw-bold text-danger">
+                    @displayPrice.ToString("C0", vn)
+                </span>
+                @if (oldPrice.HasValue)
+                {
+                    <small class="text-muted text-decoration-line-through ms-1">
+                        @oldPrice.Value.ToString("C0", vn)
+                    </small>
+                }
+            </p>
+
+            <p class="card-text text-muted small mb-2">
+                Tồn kho: @Model.StockQuantity
+            </p>
+        </div>
+    </div>
+</div>

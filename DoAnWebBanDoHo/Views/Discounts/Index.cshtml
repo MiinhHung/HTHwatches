@@ -1,0 +1,237 @@
+﻿@using DoAnWebBanDoHo.Models
+@model IEnumerable<Discount>
+
+@{
+    ViewData["Title"] = "Quản lý Mã Giảm Giá - Admin | HTH Luxury";
+
+    int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+    int pageSize = ViewBag.PageSize != null ? (int)ViewBag.PageSize : 10;
+    string searchTerm = ViewBag.SearchTerm as string ?? "";
+    int totalDiscounts = ViewBag.TotalDiscounts != null ? (int)ViewBag.TotalDiscounts : (Model?.Count() ?? 0);
+
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<div class="admin-discounts-page">
+
+    <!-- HERO -->
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Quản lý mã giảm giá</h1>
+                <p class="orders-hero-sub mb-0">
+                    Tạo và theo dõi các chương trình ưu đãi dành cho khách hàng HTH Luxury.
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="small text-light">
+                    Tổng số mã: <strong>@totalDiscounts</strong>
+                </span>
+                <a asp-action="Create" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-plus me-1"></i> Tạo mã giảm giá mới
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DANH SÁCH -->
+    <section class="orders-list-section py-3">
+        <div class="container">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0 rounded-3 orders-card">
+                <!-- HEADER: TÌM KIẾM -->
+                <div class="card-header bg-light">
+                    <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-8">
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                       class="form-control"
+                                       name="searchTerm"
+                                       placeholder="Tìm theo mã, loại, áp dụng cho..."
+                                       value="@searchTerm" />
+                                <button class="btn btn-outline-dark" type="submit">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i> Tìm kiếm
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    Xóa tìm kiếm
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end small text-muted mt-2 mt-md-0">
+                            Trang <strong>@currentPage</strong>/<strong>@totalPages</strong>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TABLE -->
+                <div class="card-body p-0">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle orders-table admin-discounts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã giảm giá</th>
+                                        <th>Loại giảm</th>
+                                        <th class="text-center">Giá trị</th>
+                                        <th class="text-center">Đơn hàng tối thiểu</th>
+                                        <th class="text-center">Ngày bắt đầu</th>
+                                        <th class="text-center">Ngày kết thúc</th>
+                                        <th class="text-center">Kích hoạt</th>
+                                        <th class="text-center">Giới hạn sử dụng</th>
+                                        <th class="text-center">Đã sử dụng</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@item.Code</td>
+
+                                            <td>
+                                                @item.DiscountType
+                                            </td>
+
+                                            <td class="text-center">
+                                                @if (item.DiscountType == "Percentage")
+                                                {
+                                                    @($"{item.DiscountValue:N0}%")
+                                                }
+                                                else if (item.DiscountType == "FixedAmount")
+                                                {
+                                                    @($"{item.DiscountValue.ToString("N0", vn)} đ")
+                                                }
+                                                else
+                                                {
+                                                    @item.DiscountValue
+                                                }
+                                        </td>
+
+                                        <td class="text-center">
+                                            @(item.MinimumOrderAmount.HasValue
+                                                                                    ? item.MinimumOrderAmount.Value.ToString("N0", vn) + " đ"
+                                                                                    : "Không")
+                                    </td>
+
+                                            <td class="text-center">
+                                                @item.StartDate.ToString("dd/MM/yyyy")
+                                            </td>
+
+                                            <td class="text-center">
+                                                @item.EndDate.ToString("dd/MM/yyyy")
+                                            </td>
+
+                                            <td class="text-center">
+                                        @if (item.IsActive)
+                                                {
+                                                    <span class="badge bg-success rounded-pill">
+                                                        <i class="fa-solid fa-circle-check me-1"></i> Có
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary rounded-pill">
+                                                        <i class="fa-solid fa-circle-xmark me-1"></i> Không
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td class="text-center">
+                                                @(item.UsageLimit.HasValue? item.UsageLimit.Value.ToString() : "Không giới hạn")
+                                            </td>
+
+                                            <td class="text-center">
+                                                @item.UsedCount
+                                            </td>
+
+                                            <td class="text-end admin-discount-actions">
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-dark btn-edit me-1 mb-1">
+                                                    Sửa
+                                                </a>
+                                                <a asp-action="Details"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-secondary btn-view me-1 mb-1">
+                                                    Chi tiết
+                                                </a>
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger btn-delete mb-1">
+                                                    Xóa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-3">
+                            <p class="text-muted mb-0">Không tìm thấy mã giảm giá nào phù hợp.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- PHÂN TRANG -->
+            @if (totalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-pageNumber="@(currentPage - 1)"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-pageNumber="@i"
+                                   asp-route-pageSize="@pageSize"
+                                   asp-route-searchTerm="@searchTerm">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-pageNumber="@(currentPage + 1)"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+        <!-- NÚT QUAY LẠI -->
+        <div class="text-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                ← Quay lại trang chủ
+            </a>
+        </div>
+    </section>
+</div>

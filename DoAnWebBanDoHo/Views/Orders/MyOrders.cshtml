@@ -1,0 +1,157 @@
+﻿@using DoAnWebBanDoHo.Models
+@model IEnumerable<Order>
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi - HTH Luxury";
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+}
+
+<div class="orders-page">
+
+    <!-- HERO -->
+    <section class="orders-hero">
+        <div class="container">
+            <h1 class="orders-hero-title">Đơn hàng của tôi</h1>
+            <p class="orders-hero-sub mb-0">
+                Xem lại các đơn hàng đã đặt tại <strong>HTH Luxury</strong> và trạng thái thanh toán.
+            </p>
+        </div>
+    </section>
+
+    <!-- DANH SÁCH ĐƠN -->
+    <section class="orders-list-section py-3">
+        <div class="container">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="card shadow-sm border-0 rounded-3 orders-card">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Danh sách đơn hàng</h5>
+                        <small class="text-muted">
+                            Tổng: <strong>@Model.Count()</strong> đơn
+                        </small>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0 orders-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Ngày đặt</th>
+                                        <th class="text-center">Tổng tiền</th>
+                                        <th class="text-center">Trạng thái</th>
+                                        <th class="text-center">Thanh toán</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        // Badge trạng thái đơn
+                                        string statusClass = item.OrderStatus switch
+                                        {
+                                            "Chờ xác nhận" => "badge bg-warning text-dark",
+                                            "Đang xử lý" => "badge bg-info text-dark",
+                                            "Đang giao" => "badge bg-primary",
+                                            "Hoàn thành" or "Đã giao" => "badge bg-success",
+                                            "Đã hủy" => "badge bg-danger",
+                                            "Chờ thanh toán (VNPAY)" => "badge bg-warning text-dark",
+                                            "Đã thanh toán (VNPAY)" => "badge bg-success",
+                                            "Thanh toán VNPAY thất bại" => "badge bg-danger",
+                                            _ => "badge bg-secondary"
+                                        };
+
+                                        // Badge phương thức thanh toán
+                                        string payText;
+                                        string payClass;
+                                        if (item.PaymentMethod == "Thanh toán VNPAY")
+                                        {
+                                            if (item.OrderStatus.StartsWith("Đã thanh toán"))
+                                            {
+                                                payText = "VNPAY (Đã thanh toán)";
+                                                payClass = "badge bg-success";
+                                            }
+                                            else if (item.OrderStatus.Contains("Chờ thanh toán"))
+                                            {
+                                                payText = "VNPAY (Chờ thanh toán)";
+                                                payClass = "badge bg-warning text-dark";
+                                            }
+                                            else if (item.OrderStatus.Contains("thất bại") || item.OrderStatus.Contains("hủy"))
+                                            {
+                                                payText = "VNPAY (Lỗi/Hủy)";
+                                                payClass = "badge bg-danger";
+                                            }
+                                            else
+                                            {
+                                                payText = "VNPAY";
+                                                payClass = "badge bg-info text-dark";
+                                            }
+                                        }
+                                        else
+                                        {
+                                            payText = "Thanh toán khi nhận hàng (COD)";
+                                            payClass = "badge bg-secondary";
+                                        }
+
+                                        <tr>
+                                            <td>
+                                                <strong>#ORD@item.Id</strong>
+                                            </td>
+                                            <td>
+                                                @item.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="fw-semibold text-danger">
+                                                    @item.TotalAmount.ToString("N0", vn) đ
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="@statusClass">
+                                                    @item.OrderStatus
+                                                </span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="@payClass">
+                                                    @payText
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-action="Details"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-dark">
+                                                    Chi tiết
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-0 rounded-3 empty-orders">
+                    <div class="card-body text-center">
+                        <h5 class="mb-2">Bạn chưa có đơn hàng nào</h5>
+                        <p class="text-muted mb-3">
+                            Bắt đầu hành trình cùng <strong>HTH Luxury</strong> với những mẫu đồng hồ chính hãng.
+                        </p>
+                        <a asp-controller="Home" asp-action="Shop" class="btn btn-primary ripple">
+                            Mua sắm ngay
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>

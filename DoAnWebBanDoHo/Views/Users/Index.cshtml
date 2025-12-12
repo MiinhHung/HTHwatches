@@ -1,0 +1,201 @@
+﻿@model IEnumerable<DoAnWebBanDoHo.Models.UserViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Người dùng - Admin | HTH Luxury";
+
+    int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+    int pageSize = ViewBag.PageSize != null ? (int)ViewBag.PageSize : 10;
+    string searchTerm = ViewBag.SearchTerm as string ?? "";
+    int totalUsers = ViewBag.TotalUsers != null ? (int)ViewBag.TotalUsers : (Model?.Count() ?? 0);
+}
+
+<div class="admin-users-page">
+
+    <!-- HERO -->
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Quản lý người dùng</h1>
+                <p class="orders-hero-sub mb-0">
+                    Xem và quản lý thông tin, vai trò tài khoản trên hệ thống HTH Luxury.
+                </p>
+            </div>
+            <div class="small text-light">
+                Tổng số người dùng: <strong>@totalUsers</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- DANH SÁCH NGƯỜI DÙNG -->
+    <section class="orders-list-section py-3">
+        <div class="container">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0 rounded-3 orders-card">
+                <!-- HEADER: TÌM KIẾM + TRANG / TỔNG TRANG -->
+                <div class="card-header bg-light">
+                    <form asp-action="Index" method="get" class="row g-2 align-items-center">
+                        <div class="col-md-8">
+                            <div class="input-group input-group-sm">
+                                <input type="text"
+                                       class="form-control"
+                                       name="searchTerm"
+                                       placeholder="Tìm theo email, tên, địa chỉ..."
+                                       value="@searchTerm" />
+                                <button class="btn btn-outline-dark" type="submit">
+                                    <i class="fa-solid fa-magnifying-glass me-1"></i> Tìm kiếm
+                                </button>
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    Xóa tìm kiếm
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end small text-muted mt-2 mt-md-0">
+                            Trang <strong>@currentPage</strong>/<strong>@totalPages</strong>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- TABLE -->
+                <div class="card-body p-0">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle orders-table admin-users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Email</th>
+                                        <th>Họ và tên</th>
+                                        <th>Địa chỉ</th>
+                                        <th class="text-center">Ngày sinh</th>
+                                        <th class="text-center">Vai trò</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        var roles = item.Roles ?? new List<string>();
+                                        bool hasRole = roles.Any();
+
+                                        <tr>
+                                            <td>@item.Email</td>
+                                            <td>@(string.IsNullOrWhiteSpace(item.FullName) ? "Chưa có" : item.FullName)</td>
+                                            <td>@(string.IsNullOrWhiteSpace(item.Address) ? "Chưa có" : item.Address)</td>
+                                            <td class="text-center">
+                                                @(item.DateOfBirth.HasValue && item.DateOfBirth.Value != DateTime.MinValue
+                                                                                        ? item.DateOfBirth.Value.ToString("dd/MM/yyyy")
+                                                                                        : "Chưa có")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (hasRole)
+                                                {
+                                                    foreach (var role in roles)
+                                                    {
+                                                        string badgeClass = role switch
+                                                        {
+                                                            "Admin" => "badge bg-danger rounded-pill",
+                                                            "User" => "badge bg-primary rounded-pill",
+                                                            _ => "badge bg-secondary rounded-pill"
+                                                        };
+                                                        <span class="@badgeClass me-1">@role</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary rounded-pill">Không có vai trò</span>
+                                                }
+                                            </td>
+                                            <td class="text-end admin-user-actions">
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-dark btn-edit me-1 mb-1">
+                                                    Sửa
+                                                </a>
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger btn-delete mb-1">
+                                                    Xóa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-3">
+                            <p class="text-muted mb-0">
+                                Không tìm thấy người dùng nào phù hợp với từ khóa tìm kiếm.
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- PHÂN TRANG -->
+            @if (totalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-3">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-pageNumber="@(currentPage - 1)"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-pageNumber="@i"
+                                   asp-route-pageSize="@pageSize"
+                                   asp-route-searchTerm="@searchTerm">
+                                    @i
+                                </a>
+                            </li>
+                        }
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-pageNumber="@(currentPage + 1)"
+                               asp-route-pageSize="@pageSize"
+                               asp-route-searchTerm="@searchTerm"
+                               aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+        <!-- NÚT QUAY LẠI -->
+        <div class="text-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                ← Quay lại trang chủ
+            </a>
+        </div>
+    </section>
+</div>

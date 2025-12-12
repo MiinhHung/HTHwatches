@@ -1,0 +1,99 @@
+﻿@using DoAnWebBanDoHo.Models
+@model Order
+
+@{
+    ViewData["Title"] = "Xác nhận đơn hàng - HTH Luxury";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h1 class="h4 mb-2">Cảm ơn bạn đã đặt hàng tại HTH Luxury!</h1>
+        <p class="text-muted">
+            Mã đơn hàng của bạn: <strong>#ORD@Model.Id</strong><br />
+            Chúng tôi sẽ liên hệ để xác nhận và giao hàng trong thời gian sớm nhất.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thông tin đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p><strong>Trạng thái:</strong> @Model.OrderStatus</p>
+                    <p><strong>Tổng tiền:</strong> <span class="text-danger fw-bold">@Model.TotalAmount.ToString("N0") đ</span></p>
+                    <p><strong>Phương thức thanh toán:</strong> @Model.PaymentMethod</p>
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <p><strong>Ghi chú:</strong> @Model.Notes</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Thông tin nhận hàng</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Người nhận:</strong> @Model.ReceiverName</p>
+                    <p><strong>Số điện thoại:</strong> @Model.PhoneNumber</p>
+                    <p><strong>Email:</strong> @Model.Email</p>
+                    <p><strong>Địa chỉ:</strong> @Model.ShippingAddress</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3 mt-4">
+        <div class="card-header bg-light">
+            <h5 class="mb-0">Sản phẩm trong đơn hàng</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="text-center">Đơn giá</th>
+                            <th class="text-center">Số lượng</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            var unitPrice = item.DiscountedPrice ?? item.Price;
+                            <tr>
+                                <td>
+                                    @item.ProductName
+                                </td>
+                                <td class="text-center">
+                                    @unitPrice.ToString("N0") đ
+                                </td>
+                                <td class="text-center">
+                                    @item.Quantity
+                                </td>
+                                <td class="text-end">
+                                    @(unitPrice* item.Quantity).ToString("N0") đ
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary me-2">
+            Về trang chủ
+        </a>
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+            Xem giỏ hàng
+        </a>
+    </div>
+</div>

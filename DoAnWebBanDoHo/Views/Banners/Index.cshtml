@@ -1,0 +1,167 @@
+﻿@model IEnumerable<DoAnWebBanDoHo.Models.Banner>
+
+@{
+    ViewData["Title"] = "Quản lý Banner - Admin | HTH Luxury";
+    int totalBanners = Model?.Count() ?? 0;
+}
+
+<div class="admin-banners-page">
+
+    <!-- HERO -->
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Quản lý banner</h1>
+                <p class="orders-hero-sub mb-0">
+                    Cấu hình các banner hiển thị trên trang chủ và trang shop của HTH Luxury.
+                </p>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="small text-light">
+                    Tổng số banner: <strong>@totalBanners</strong>
+                </span>
+                <a asp-action="Create" class="btn btn-primary btn-sm">
+                    <i class="fa-solid fa-plus me-1"></i> Tạo banner mới
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- DANH SÁCH BANNER -->
+    <section class="orders-list-section py-3">
+        <div class="container">
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="card shadow-sm border-0 rounded-3 orders-card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle orders-table admin-banners-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 220px;">Ảnh banner</th>
+                                        <th>Tiêu đề (tuỳ chọn)</th>
+                                        <th>Link liên kết (tuỳ chọn)</th>
+                                        <th class="text-center">Thứ tự hiển thị</th>
+                                        <th class="text-center">Đang hoạt động</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderBy(b => b.DisplayOrder))
+                                    {
+                                        <tr>
+                                            <td class="align-middle text-center">
+                                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                                {
+                                                    <img src="@item.ImageUrl"
+                                                         alt="@item.Title"
+                                                         class="admin-banner-img" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">Chưa có ảnh</span>
+                                                }
+                                            </td>
+                                            <td class="align-middle">
+                                                @if (!string.IsNullOrEmpty(item.Title))
+                                                {
+                                                    <div class="fw-semibold">@item.Title</div>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">Không có tiêu đề</span>
+                                                }
+                                            </td>
+                                            <td class="align-middle">
+                                                @if (!string.IsNullOrEmpty(item.LinkUrl))
+                                                {
+                                                    <a href="@item.LinkUrl"
+                                                       target="_blank"
+                                                       class="small">
+                                                        @item.LinkUrl
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">(Không có)</span>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                @item.DisplayOrder
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                @if (item.IsActive)
+                                                {
+                                                    <span class="badge bg-success rounded-pill">
+                                                        <i class="fa-solid fa-circle-check me-1"></i> Đang hoạt động
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary rounded-pill">
+                                                        <i class="fa-solid fa-circle-xmark me-1"></i> Không hoạt động
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-end admin-banner-actions" style="width: 220px;">
+                                                <a asp-action="Edit"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-dark btn-edit me-1 mb-1">
+                                                    Sửa
+                                                </a>
+                                                <a asp-action="Details"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-secondary btn-view me-1 mb-1">
+                                                    Chi tiết
+                                                </a>
+                                                <a asp-action="Delete"
+                                                   asp-route-id="@item.Id"
+                                                   class="btn btn-sm btn-outline-danger btn-delete mb-1">
+                                                    Xóa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-0 rounded-3 empty-orders">
+                    <div class="card-body text-center">
+                        <h5 class="mb-2">Chưa có banner nào</h5>
+                        <p class="text-muted mb-3">Hãy tạo các banner đầu tiên cho trang chủ của bạn.</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="fa-solid fa-plus me-1"></i> Tạo banner mới
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+        <!-- NÚT QUAY LẠI -->
+        <div class="text-center mt-4">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                ← Quay lại trang chủ
+            </a>
+        </div>
+    </section>
+</div>

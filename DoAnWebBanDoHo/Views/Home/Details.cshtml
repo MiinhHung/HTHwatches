@@ -1,0 +1,630 @@
+﻿@model DoAnWebBanDoHo.Models.Product
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Model.Name + " - HTH Luxury";
+
+    var vn = new CultureInfo("vi-VN");
+    var displayPrice = Model.DiscountedPrice ?? Model.Price;
+    decimal? oldPrice = Model.DiscountedPrice.HasValue ? Model.Price : (decimal?)null;
+
+    var relatedProducts = ViewBag.RelatedProducts as List<DoAnWebBanDoHo.Models.Product>;
+}
+
+<!-- Thông báo -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<!-- HERO -->
+<section class="product-detail-hero">
+    <div class="container d-flex justify-content-between align-items-end">
+        <div>
+            <p class="product-detail-eyebrow">
+                @((Model.Brand?.Name ?? "HTH Luxury").ToUpper())
+            </p>
+            <h1 class="product-detail-title">
+                @Model.Name
+            </h1>
+        </div>
+
+        <div class="product-detail-code text-muted small">
+            Mã SP:
+            <strong>@(string.IsNullOrEmpty(Model.SKU) ? Model.Id.ToString() : Model.SKU)</strong>
+        </div>
+    </div>
+</section>
+
+<!-- KHỐI CHÍNH: ẢNH + THÔNG TIN GIÁ / NÚT -->
+<section class="product-detail-main">
+    <div class="container product-detail-grid">
+        <!-- Cột ảnh -->
+        <div class="product-media">
+            <div class="product-main-image">
+                <img id="mainProductImage"
+                     src="@(string.IsNullOrEmpty(Model.ImageUrl)
+                                                     ? "https://placehold.co/700x700/e0e0e0/ffffff?text=No+Image"
+                                                     : Model.ImageUrl)"
+                     alt="@Model.Name" />
+            </div>
+
+            @if ((Model.ProductImages != null && Model.ProductImages.Any()) || !string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <div class="product-thumbnails">
+                    @* Ảnh chính *@
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl"
+                             data-full="@Model.ImageUrl"
+                             class="thumb-img active"
+                             alt="@Model.Name" />
+                    }
+
+                    @if (Model.ProductImages != null && Model.ProductImages.Any())
+                    {
+                        foreach (var img in Model.ProductImages)
+                        {
+                            <img src="@img.ImageUrl"
+                                 data-full="@img.ImageUrl"
+                                 class="thumb-img"
+                                 alt="@Model.Name" />
+                        }
+                    }
+                </div>
+            }
+        </div>
+
+        <!-- Cột thông tin / giá / nút -->
+        <div class="product-info-panel">
+            <p class="product-brand-label">@Model.Brand?.Name</p>
+            <h2 class="product-name">@Model.Name</h2>
+
+            <p class="product-sku">
+                Mã SP: <span>@(string.IsNullOrEmpty(Model.SKU) ? Model.Id.ToString() : Model.SKU)</span>
+            </p>
+
+            <div class="product-price-block">
+                <span class="price-current">
+                    @displayPrice.ToString("C0", vn)
+                </span>
+                @if (oldPrice.HasValue)
+                {
+                    <span class="price-old">
+                        @oldPrice.Value.ToString("C0", vn)
+                    </span>
+                    <span class="price-badge">
+                        -@Math.Round((1 - (displayPrice / oldPrice.Value)) * 100m, 0)%
+                    </span>
+                }
+            </div>
+
+            <p class="product-stock">
+                Tình trạng:
+                @if (Model.StockQuantity > 0)
+                {
+                    <span class="in-stock">Còn hàng (@Model.StockQuantity)</span>
+                }
+                else
+                {
+                    <span class="out-of-stock">Hết hàng</span>
+                }
+            </p>
+
+            <div class="product-actions d-flex gap-2 mb-3">
+                <!-- Mua ngay -->
+                <a asp-controller="Cart"
+                   asp-action="BuyNow"
+                   asp-route-productId="@Model.Id"
+                   asp-route-quantity="1"
+                   class="btn btn-primary ripple">
+                    Mua ngay
+                </a>
+
+                <!-- Thêm vào giỏ -->
+                <form asp-controller="Cart"
+                      asp-action="AddToCart"
+                      method="post"
+                      class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <input type="hidden" name="quantity" value="1" />
+                    <button type="submit" class="btn btn-ghost ripple">
+                        Thêm vào giỏ
+                    </button>
+                </form>
+            </div>
+
+            <!-- Yêu thích -->
+            <form asp-controller="Favorites"
+                  asp-action="Toggle"
+                  method="post"
+                  class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                <button type="submit" class="btn btn-outline-secondary ripple" title="Thêm vào yêu thích">
+                    ❤ Yêu thích
+                </button>
+            </form>
+            <!-- CAM KẾT / CHÍNH SÁCH -->
+            <div class="product-policies mt-3">
+                <div class="policy-item">
+                    <span class="policy-icon">✔</span>
+                    <div>
+                        <div class="policy-title">Hàng chính hãng 100%</div>
+                        <div class="policy-text">Đầy đủ hộp, sổ, thẻ bảo hành từ hãng.</div>
+                    </div>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-icon">↺</span>
+                    <div>
+                        <div class="policy-title">Đổi trả 7 ngày</div>
+                        <div class="policy-text">Áp dụng cho sản phẩm lỗi do nhà sản xuất.</div>
+                    </div>
+                </div>
+                <div class="policy-item">
+                    <span class="policy-icon">🚚</span>
+                    <div>
+                        <div class="policy-title">Giao hàng toàn quốc</div>
+                        <div class="policy-text">Miễn phí cho đơn từ 4.000.000đ.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+
+<!-- THÔNG TIN CHI TIẾT + MÔ TẢ: 2 CARD NẰM NGANG -->
+<section class="product-detail-specs">
+    <div class="container product-specs-grid">
+        <div class="product-meta-card">
+            <h3>Thông tin chi tiết</h3>
+            <dl class="product-meta">
+                <div class="meta-row">
+                    <dt>Thương hiệu</dt>
+                    <dd>@(Model.Brand?.Name ?? "-")</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>Danh mục</dt>
+                    <dd>@(Model.Category?.Name ?? "-")</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>Giới tính</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.Gender) ? "-" : Model.Gender)</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>Chất liệu</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.Material) ? "-" : Model.Material)</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>Xuất xứ</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.Origin) ? "-" : Model.Origin)</dd>
+                </div>
+            </dl>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="product-description-card">
+                <h3>Mô tả chi tiết</h3>
+                <p>@Model.Description</p>
+            </div>
+        }
+        else
+        {
+            <div class="product-description-card">
+                <h3>Mô tả chi tiết</h3>
+                <p class="text-muted mb-0">
+                    Sản phẩm hiện chưa có mô tả chi tiết.
+                </p>
+            </div>
+        }
+    </div>
+</section>
+
+@{
+    var productReviews = ViewBag.ProductReviews as List<DoAnWebBanDoHo.Models.ProductReview>;
+    bool canReview = ViewBag.CanReview != null && (bool)ViewBag.CanReview;
+    bool hasReviewed = ViewBag.HasReviewed != null && (bool)ViewBag.HasReviewed;
+}
+
+<!-- ĐÁNH GIÁ -->
+<section class="product-reviews-section mt-4">
+    <div class="container">
+        <h3 class="h5 mb-3">Đánh giá & bình luận</h3>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+            if (canReview)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            @(hasReviewed ? "Cập nhật đánh giá của bạn" : "Viết đánh giá của bạn")
+                        </h5>
+                        <form asp-controller="ProductReviews" asp-action="Create" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="productId" value="@Model.Id" />
+
+                            <div class="mb-2">
+                                <label class="form-label">Số sao</label>
+                                <select name="rating" class="form-select form-select-sm" required>
+                                    @for (int i = 5; i >= 1; i--)
+                                    {
+                                        <option value="@i">@i sao</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label">Nhận xét</label>
+                                <textarea name="comment" class="form-control" rows="2"
+                                  placeholder="Chia sẻ cảm nhận của bạn về sản phẩm..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                Gửi đánh giá
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small">
+                    Bạn cần mua sản phẩm này trước khi có thể đánh giá.
+                </p>
+            }
+        }
+        else
+        {
+            <p class="text-muted small">
+                <a asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a> để đánh giá sản phẩm.
+            </p>
+        }
+
+        @if (productReviews != null && productReviews.Any())
+        {
+            @foreach (var r in productReviews)
+            {
+                <div class="border rounded-3 p-2 mb-2">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>@r.ReviewerName</strong>
+                            <span class="text-warning ms-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= r.Rating)
+                                    {
+                                        @:★
+                                    }
+                                    else
+                                    {
+                                        @:☆
+                                    }
+                                }
+                            </span>
+                        </div>
+                        <small class="text-muted">
+                            @r.ReviewDate.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(r.Comment))
+                    {
+                        <p class="mb-0 small mt-1">@r.Comment</p>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted small">Chưa có đánh giá nào cho sản phẩm này.</p>
+        }
+    </div>
+</section>
+
+<!-- SẢN PHẨM LIÊN QUAN -->
+@if (relatedProducts != null && relatedProducts.Any())
+{
+    <section class="product-related-section">
+        <div class="container">
+            <h2 class="h5 mb-3">Có thể bạn cũng thích</h2>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3">
+                @foreach (var item in relatedProducts)
+                {
+                    @Html.Partial("_ProductCardSimple", item)
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        // Chuyển ảnh chính khi click thumbnail
+        document.querySelectorAll('.product-thumbnails .thumb-img').forEach(img => {
+            img.addEventListener('click', () => {
+                const full = img.getAttribute('data-full');
+                const main = document.getElementById('mainProductImage');
+                if (full && main) {
+                    main.src = full;
+                }
+                document.querySelectorAll('.product-thumbnails .thumb-img')
+                    .forEach(i => i.classList.remove('active'));
+                img.classList.add('active');
+            });
+        });
+    </script>
+}
+
+<style>
+    /* ====== PRODUCT DETAIL PAGE ====== */
+
+    .product-detail-hero {
+        padding: 2.4rem 0 1.5rem;
+        background: linear-gradient(to right, #050608, #b68901);
+        color: #fff;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .product-detail-eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.28em;
+        font-size: 0.8rem;
+        color: var(--color-gold-soft);
+        margin-bottom: 0.4rem;
+    }
+
+    .product-detail-title {
+        font-size: clamp(2rem, 3vw, 2.6rem);
+        margin-bottom: 0;
+    }
+
+    .product-detail-code {
+        font-size: 0.85rem;
+        color: #e0e0e0;
+    }
+
+    .product-detail-main {
+        padding: 2.2rem 0 2rem;
+        background: #f5f5f5;
+    }
+
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 2.5rem;
+        align-items: flex-start;
+    }
+
+    .product-media {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .product-main-image img {
+        width: 100%;
+        border-radius: 12px;
+        object-fit: contain;
+        max-height: 460px;
+        display: block;
+    }
+
+    .product-thumbnails {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+    }
+
+        .product-thumbnails .thumb-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.7;
+            border: 2px solid transparent;
+            transition: opacity 0.2s ease, border-color 0.2s ease;
+        }
+
+            .product-thumbnails .thumb-img.active,
+            .product-thumbnails .thumb-img:hover {
+                opacity: 1;
+                border-color: var(--color-gold);
+            }
+
+    .product-info-panel {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.75rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .product-brand-label {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.75rem;
+        color: #777;
+        margin-bottom: 0.4rem;
+    }
+
+    .product-name {
+        font-size: 1.5rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .product-sku {
+        font-size: 0.85rem;
+        color: #777;
+        margin-bottom: 1rem;
+    }
+
+        .product-sku span {
+            font-weight: 600;
+        }
+
+    .product-price-block {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        margin-bottom: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+        .product-price-block .price-current {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #c62828;
+        }
+
+        .product-price-block .price-old {
+            font-size: 0.95rem;
+            color: #999;
+            text-decoration: line-through;
+        }
+
+        .product-price-block .price-badge {
+            font-size: 0.8rem;
+            color: #c62828;
+            background: #ffebee;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+        }
+
+    .product-stock {
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .in-stock {
+        color: #2e7d32;
+        font-weight: 600;
+    }
+
+    .out-of-stock {
+        color: #c62828;
+        font-weight: 600;
+    }
+
+    .product-actions .btn {
+        min-width: 120px;
+    }
+
+    /* Khối thông tin chi tiết + mô tả */
+    .product-detail-specs {
+        background: #f5f5f5;
+        padding: 0 0 3rem;
+    }
+
+    .product-specs-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: 2.5rem;
+    }
+
+    .product-meta-card,
+    .product-description-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.75rem 1.9rem;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.08);
+    }
+
+        .product-meta-card h3,
+        .product-description-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #d39905;
+        }
+
+    .product-meta {
+        margin: 0;
+    }
+
+    .meta-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        padding: 0.3rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+        .meta-row:last-child {
+            border-bottom: none;
+        }
+
+        .meta-row dt {
+            color: #777;
+            font-weight: 500;
+        }
+
+        .meta-row dd {
+            margin: 0;
+            font-weight: 500;
+            color: #333;
+        }
+
+    .product-description-card p {
+        font-size: 0.95rem;
+        color: #555;
+    }
+
+    .product-related-section {
+        padding: 2.5rem 0 3rem;
+        background: #f5f5f5;
+    }
+
+    /* Responsive */
+    @@media (max-width: 992px) {
+        .product-detail-grid, .product-specs-grid
+
+    {
+        grid-template-columns: 1fr;
+    }
+
+    .product-detail-hero {
+        padding: 1.4rem 0 1.1rem;
+    }
+
+    .product-detail-title {
+        font-size: 1.8rem;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .product-detail-hero
+
+    {
+        padding: 1.2rem 0 0.9rem;
+    }
+
+    .product-detail-title {
+        font-size: 1.5rem;
+    }
+
+    }</style>

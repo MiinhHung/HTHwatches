@@ -1,0 +1,52 @@
+﻿@using DoAnWebBanDoHo.Models
+@model Order
+
+@{
+    ViewData["Title"] = "Cập nhật đơn hàng - Admin";
+    var statusList = ViewBag.StatusList as List<string> ?? new List<string>();
+}
+
+<div class="container py-4">
+    <h1 class="h4 mb-3">Cập nhật đơn hàng #ORD@Model.Id</h1>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body">
+                    <p><strong>Khách hàng:</strong> @(Model.User?.FullName ?? Model.User?.UserName ?? "-")</p>
+                    <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                    <p><strong>Tổng tiền:</strong>
+                        <span class="text-danger fw-bold">@Model.TotalAmount.ToString("N0") đ</span>
+                    </p>
+
+                    <form asp-action="Edit" asp-controller="Orders" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái đơn hàng</label>
+                            <select name="orderStatus" class="form-select">
+                                @foreach (var s in statusList)
+                                {
+                                    <option value="@s" selected="@(s == Model.OrderStatus ? "selected" : null)">
+                                        @s
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Ghi chú nội bộ / cho khách</label>
+                            <textarea name="notes" class="form-control" rows="3">@Model.Notes</textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                        <a asp-action="Manage" asp-controller="Orders" class="btn btn-outline-secondary ms-2">
+                            Quay lại danh sách
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

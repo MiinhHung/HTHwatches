@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Liên hệ - HTH Luxury";
+}
+
+<section class="static-page-hero contact-hero">
+    <div class="container">
+        <h1>Liên hệ với HTH Luxury</h1>
+        <p>Chúng tôi luôn sẵn sàng hỗ trợ bạn.</p>
+    </div>
+</section>
+
+<section class="static-page-content contact-content">
+    <div class="container">
+        <h2>Thông tin liên hệ</h2>
+        <ul class="contact-info">
+            <li><strong>Địa chỉ:</strong> 123 Nguyễn Huệ, Quận 1, TP.HCM</li>
+            <li><strong>Hotline:</strong> 0826 8317 24</li>
+            <li><strong>Email:</strong> support@hthluxury.vn</li>
+        </ul>
+
+        <h2>Gửi tin nhắn cho chúng tôi</h2>
+        <form asp-controller="Pages" asp-action="Contact" method="post" class="contact-form">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="name">Họ và tên</label>
+                <input type="text" id="name" name="name" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label for="message">Nội dung</label>
+                <textarea id="message" name="message" rows="4" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Gửi liên hệ</button>
+        </form>
+        <!-- Nút về trang chủ -->
+        <partial name="_BackToHomeButton" />
+    </div>
+</section>

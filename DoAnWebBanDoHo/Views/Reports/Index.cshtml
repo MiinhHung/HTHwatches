@@ -1,0 +1,298 @@
+﻿@model DoAnWebBanDoHo.Models.SalesStatisticsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Báo cáo thống kê - HTH Luxury";
+    var vn = new CultureInfo("vi-VN");
+}
+
+@section Styles {
+    <style>
+        /* ===== REPORTS DASHBOARD ===== */
+        .reports-main {
+            background: #f5f5f5;
+            padding: 1.5rem 0 3rem;
+        }
+
+        .reports-kpi-card {
+            border-radius: 16px;
+            padding: 1.3rem 1.4rem;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+        }
+
+            .reports-kpi-card.primary {
+                background: linear-gradient(135deg, #1a237e, #3949ab);
+            }
+
+            .reports-kpi-card.info {
+                background: linear-gradient(135deg, #006978, #00acc1);
+            }
+
+            .reports-kpi-card.success {
+                background: linear-gradient(135deg, #1b5e20, #43a047);
+            }
+
+        .reports-kpi-icon {
+            font-size: 2.2rem;
+            opacity: 0.92;
+            margin-bottom: 0.2rem;
+        }
+
+        .reports-kpi-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            margin-bottom: 0.25rem;
+        }
+
+        .reports-kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .reports-kpi-sub {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        .reports-card-header {
+            background: #050608;
+            color: #f7f7f7;
+            padding: 0.65rem 1rem;
+            border-top-left-radius: 14px !important;
+            border-top-right-radius: 14px !important;
+        }
+
+            .reports-card-header i {
+                margin-right: 0.35rem;
+            }
+
+        .reports-card {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.15);
+        }
+
+        .reports-month-list .list-group-item,
+        .reports-year-list .list-group-item {
+            font-size: 0.9rem;
+        }
+
+        .reports-month-list .badge,
+        .reports-year-list .badge {
+            font-size: 0.85rem;
+        }
+
+        .reports-top-products .list-group-item {
+            font-size: 0.9rem;
+        }
+
+        .reports-top-products h6 {
+            font-size: 0.92rem;
+        }
+
+        .reports-top-products .text-success {
+            font-size: 0.9rem;
+        }
+    </style>
+}
+
+<div class="reports-page">
+
+    <!-- HERO TRANG BÁO CÁO -->
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Báo cáo thống kê</h1>
+                <p class="orders-hero-sub mb-0">
+                    Tổng quan doanh thu, đơn hàng và sản phẩm bán ra tại HTH Luxury.
+                </p>
+            </div>
+            <div class="small text-light">
+                Cập nhật tới: <strong>@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <section class="reports-main">
+        <div class="container">
+
+            <!-- KPI HÀNG ĐẦU -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="reports-kpi-card primary h-100">
+                        <div class="reports-kpi-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="reports-kpi-title">Tổng doanh thu</div>
+                        <div class="reports-kpi-value">
+                            @Model.TotalOverallRevenue.ToString("N0", vn) đ
+                        </div>
+                        <div class="reports-kpi-sub">
+                            Doanh thu gộp từ tất cả đơn hàng hoàn thành.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="reports-kpi-card info h-100">
+                        <div class="reports-kpi-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <div class="reports-kpi-title">Tổng số đơn hàng</div>
+                        <div class="reports-kpi-value">
+                            @Model.TotalOrders
+                        </div>
+                        <div class="reports-kpi-sub">
+                            Bao gồm cả đơn thanh toán COD & VNPAY.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="reports-kpi-card success h-100">
+                        <div class="reports-kpi-icon">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                        <div class="reports-kpi-title">Tổng số sản phẩm đã bán</div>
+                        <div class="reports-kpi-value">
+                            @Model.TotalItemsSold
+                        </div>
+                        <div class="reports-kpi-sub">
+                            Số lượng sản phẩm đã giao thành công tới khách hàng.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOANH THU THEO THÁNG + TOP SP -->
+            <div class="row g-3">
+                <!-- DOANH THU THEO THÁNG -->
+                <div class="col-lg-7">
+                    <div class="card reports-card shadow-sm border-0">
+                        <div class="reports-card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-line"></i>
+                                Doanh thu theo tháng (năm @DateTime.Now.Year)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            @if (Model.MonthlyRevenue != null && Model.MonthlyRevenue.Any())
+                            {
+                                <ul class="list-group list-group-flush reports-month-list">
+                                    @foreach (var entry in Model.MonthlyRevenue.OrderBy(e => e.Key))
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>Tháng @entry.Key</span>
+                                            <span class="badge bg-primary rounded-pill fw-bold">
+                                                @entry.Value.ToString("N0", vn) đ
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center p-3 mb-0">
+                                    Chưa có dữ liệu doanh thu theo tháng.
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOP SẢN PHẨM BÁN CHẠY -->
+                <div class="col-lg-5">
+                    <div class="card reports-card shadow-sm border-0">
+                        <div class="reports-card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-star"></i>
+                                Sản phẩm bán chạy nhất (Top 5)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            @if (Model.TopSellingProducts != null && Model.TopSellingProducts.Any())
+                            {
+                                <ul class="list-group list-group-flush reports-top-products">
+                                    @foreach (var productSale in Model.TopSellingProducts)
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center">
+                                                <img src="@(string.IsNullOrEmpty(productSale.ImageUrl)
+                                                                                                                     ? "https://placehold.co/40x40/e0e0e0/ffffff?text=No"
+                                                                                                                     : productSale.ImageUrl)"
+                                             alt="@productSale.ProductName"
+                                             class="img-thumbnail me-2"
+                                             style="width: 42px; height: 42px; object-fit: contain; border-radius: 8px;" />
+                                        <div>
+                                            <h6 class="my-0">@productSale.ProductName</h6>
+                                            <small class="text-muted">Đã bán: @productSale.TotalQuantitySold</small>
+                                        </div>
+                                    </div>
+                                    <span class="text-success fw-bold">
+                                        @productSale.TotalRevenue.ToString("N0", vn) đ
+                                    </span>
+                                </li>
+                                                                }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center p-3 mb-0">
+                                    Chưa có dữ liệu sản phẩm bán chạy.
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DOANH THU THEO NĂM -->
+            <div class="row g-3 mt-2">
+                <div class="col-12">
+                    <div class="card reports-card shadow-sm border-0">
+                        <div class="reports-card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar"></i>
+                                Doanh thu theo năm (5 năm gần đây)
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            @if (Model.YearlyRevenue != null && Model.YearlyRevenue.Any())
+                            {
+                                <ul class="list-group list-group-flush reports-year-list">
+                                    @foreach (var entry in Model.YearlyRevenue.OrderBy(e => e.Key))
+                                    {
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span>Năm @entry.Key</span>
+                                            <span class="badge bg-success rounded-pill fw-bold">
+                                                @entry.Value.ToString("N0", vn) đ
+                                            </span>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <p class="text-muted text-center p-3 mb-0">
+                                    Chưa có dữ liệu doanh thu theo năm.
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NÚT QUAY LẠI -->
+            <div class="text-center mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                    ← Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </section>
+</div>

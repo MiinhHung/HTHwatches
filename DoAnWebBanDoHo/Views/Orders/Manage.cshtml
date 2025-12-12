@@ -1,0 +1,135 @@
+﻿@using DoAnWebBanDoHo.Models
+@model IEnumerable<Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng - Admin | HTH Luxury";
+
+    string currentFilter = ViewBag.StatusFilter as string ?? "Tất cả";
+    var statusList = ViewBag.StatusList as List<string> ?? new List<string>();
+    var vn = new System.Globalization.CultureInfo("vi-VN");
+
+    string GetStatusBadge(string status) => status switch
+    {
+        "Chờ xác nhận" => "badge bg-warning text-dark",
+        "Đang xử lý" => "badge bg-info text-dark",
+        "Đang giao" => "badge bg-primary",
+        "Hoàn thành" or "Đã giao" => "badge bg-success",
+        "Đã hủy" => "badge bg-danger",
+        "Chờ thanh toán (VNPAY)" => "badge bg-warning text-dark",
+        "Đã thanh toán (VNPAY)" => "badge bg-success",
+        "Thanh toán VNPAY thất bại" => "badge bg-danger",
+        _ => "badge bg-secondary"
+    };
+
+    (string payText, string payClass) GetPaymentBadge(Order o)
+    {
+        if (o.PaymentMethod == "Thanh toán VNPAY")
+        {
+            if (o.OrderStatus.StartsWith("Đã thanh toán"))
+                return ("VNPAY (đã thanh toán)", "badge bg-success");
+            if (o.OrderStatus.Contains("Chờ thanh toán"))
+                return ("VNPAY (chờ thanh toán)", "badge bg-warning text-dark");
+            if (o.OrderStatus.Contains("thất bại") || o.OrderStatus.Contains("hủy"))
+                return ("VNPAY (lỗi/hủy)", "badge bg-danger");
+
+            return ("VNPAY", "badge bg-info text-dark");
+        }
+
+        return ("COD", "badge bg-secondary");
+    }
+}
+
+<div class="admin-orders-page">
+
+    <section class="orders-hero admin-orders-hero">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="orders-hero-title">Quản lý đơn hàng</h1>
+                <p class="orders-hero-sub">
+                    Theo dõi và cập nhật trạng thái các đơn hàng của khách.
+                </p>
+            </div>
+
+            <form asp-action="Manage" asp-controller="Orders" method="get"
+                  class="d-flex align-items-center gap-2">
+                <label class="me-1 small text-light">Trạng thái:</label>
+                <select name="statusFilter" class="form-select form-select-sm"
+                        onchange="this.form.submit()">
+                    @foreach (var s in statusList)
+                    {
+                        <option value="@s" selected="@(s == currentFilter ? "selected" : null)">
+                            @s
+                        </option>
+                    }
+                </select>
+            </form>
+        </div>
+    </section>
+
+    <section class="orders-list-section">
+        <div class="container">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    Không có đơn hàng nào với trạng thái được chọn.
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-sm border-0 rounded-3 orders-card">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn</th>
+                                        <th>Khách hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thanh toán</th>
+                                        <th class="text-end">Tổng tiền</th>
+                                        <th class="text-end"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var o in Model)
+                                    {
+                                        var statusClass = GetStatusBadge(o.OrderStatus);
+                                        var payInfo = GetPaymentBadge(o);
+
+                                        <tr>
+                                            <td>#ORD@o.Id</td>
+                                            <td>@(o.User?.FullName ?? o.User?.UserName ?? "-")</td>
+                                            <td>@o.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <span class="@statusClass">
+                                                    @o.OrderStatus
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="@payInfo.payClass">
+                                                    @payInfo.payText
+                                                </span>
+                                            </td>
+                                            <td class="text-end text-danger fw-semibold">
+                                                @o.TotalAmount.ToString("N0", vn) đ
+                                            </td>
+                                            <td class="text-end">
+                                                <a asp-action="Edit"
+                                                   asp-controller="Orders"
+                                                   asp-route-id="@o.Id"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    Sửa
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+</div>
